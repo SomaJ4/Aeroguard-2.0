@@ -1,4 +1,4 @@
-from fastapi import FastAPI , HTTPException , Depends
+from fastapi import FastAPI , HTTPException , Depends , Response
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError  
 from sqlalchemy.orm import Session
@@ -146,3 +146,34 @@ def update_incident(
             status_code = 500,
             detail = "Failed to patch the incident"
         )
+
+@app.delete("/incidents/{incident_id}" , status_code = 204)
+def delete_incident(
+    incident_id:UUID,
+    db: Session = Depends(get_db)
+):
+    try:
+        # 1. Find the incident
+        incident = db.get(Incident , incident_id)
+
+        # 2. If it doesn't exist, raise 404
+        if incident is None:
+            raise HTTPException(
+                status_code = 404,
+                detail = "Incident doesn't exist"
+            )
+
+        # 3. Delete the incident
+        db.delete(incident)
+
+        # 4. Commit the transaction
+        db.commit()
+
+    except SQLAlchemyError:
+        db.rollback()
+        raise HTTPException(
+            status_code = 500,
+            detail = "Failed to delete incident"
+        )
+
+    return Response(status_code=204)
