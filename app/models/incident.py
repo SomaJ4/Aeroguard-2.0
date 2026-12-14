@@ -34,7 +34,7 @@ class Incident(Base):
     
     snapshot_url : Mapped[str | None] = mapped_column(String(500) , nullable = True)
     
-    status : Mapped[str] = mapped_column(String(30) , default = "reported")
+    status : Mapped[str] = mapped_column(String(30) , nullable = False ,  default = "reported")
     
     created_at : Mapped[datetime] = mapped_column(DateTime(timezone=True) , default = lambda: datetime.now(timezone.utc))
     
